@@ -8,6 +8,7 @@ const {build}=await import(pathToFileURL(path.join(base,'vite/dist/node/index.js
 const {default:react}=await import(pathToFileURL(path.join(base,'@vitejs/plugin-react/dist/index.js')));
 const {default:tailwind}=await import(pathToFileURL(path.join(base,'@tailwindcss/postcss/dist/index.mjs')));
 const result=await build({root:path.join(root,'preview'),configFile:false,plugins:[react()],
+ define:{'process.env.NODE_ENV':JSON.stringify('production')},
  css:{postcss:{plugins:[tailwind({base:root})]}},
  resolve:{alias:{'tailwindcss':path.join(base,'tailwindcss/index.css'),'react-dom':path.join(base,'react-dom'),'react':path.join(base,'react'),'xlsx':path.join(base,'xlsx/xlsx.mjs')}},
  build:{write:false,lib:{entry:path.join(root,'preview/main.tsx'),name:'CareReview',formats:['iife']}}});
