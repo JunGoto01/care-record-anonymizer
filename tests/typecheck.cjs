@@ -1,0 +1,12 @@
+const path=require('node:path');
+const base=process.env.REVIEW_DEPS||path.resolve('node_modules');
+const ts=require(path.join(base,'typescript'));
+const root=path.resolve(__dirname,'..');
+const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.ReactJSX,strict:true,skipLibCheck:true,noEmit:true,esModuleInterop:true,typeRoots:[path.join(base,'@types')]};
+const host=ts.createCompilerHost(options);
+host.resolveModuleNames=(names,containingFile)=>names.map(name=>ts.resolveModuleName(name,name.startsWith('.')?containingFile:path.join(base,'..','app','page.tsx'),options,host).resolvedModule);
+const p=ts.createProgram([path.join(root,'app/page.tsx')],options,host);
+const diagnostics=ts.getPreEmitDiagnostics(p);
+console.log(ts.formatDiagnosticsWithColorAndContext(diagnostics,{getCurrentDirectory:()=>root,getCanonicalFileName:f=>f,getNewLine:()=> '\n'}));
+console.log('TypeScript diagnostics:',diagnostics.length);
+process.exitCode=diagnostics.length?1:0;
